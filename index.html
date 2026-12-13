@@ -812,6 +812,7 @@ function applyPatches(data,manual){const t=T();t.seeds=t.seeds||[];const todo=(d
     if(p.trip)mergeInto(t,normalize(p.trip));
     (p.removeDays||[]).forEach(k=>delete t.days[k]);
     (p.removeStays||[]).forEach(id=>{t.stays=t.stays.filter(s=>s.id!==id)});
+    (p.updateStays||[]).forEach(u=>{const st=t.stays.find(x=>x.id===u.id);if(st){Object.assign(st,u);t.stays=carve(t.stays,st)}});
     t.seeds.push(p.id);if(p.msg)msgs.push(p.msg)});
   save();lastFit='';route();
   toast('업데이트 반영: '+(msgs.join(' · ')||todo.length+'개'),{label:'되돌리기',fn:undo});
