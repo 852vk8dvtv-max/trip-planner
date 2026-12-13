@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>여행 플래너</title>
+<title>Trip Planner</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -101,8 +101,8 @@ body:not([data-view=day]) .strip{display:none}
 </style>
 <style>
 .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.dh h1{font:700 36px/1.08 var(--ko);margin:0;letter-spacing:-.5px}
-.dh h1 span{font-size:20px;color:var(--mut);font-weight:400;margin-left:4px}
+.dh h1{font:400 46px/1.02 var(--serif);margin:0;letter-spacing:-.3px}
+.dh h1 span{font:italic 400 24px var(--serif);color:var(--mut);margin-left:10px}
 .sub{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
 .dno{font:italic 18px var(--serif);color:var(--blue)}
 .city{font:600 17px var(--sans);border:0;border-bottom:1.5px dashed var(--line);background:transparent;padding:3px 2px;width:220px}
@@ -319,7 +319,7 @@ const LS='tripPlanner.v1',KLS='tripPlanner.gmapsKey',DLS='tripPlanner.dataGist';
 const KINDS={sight:['명소','#1d4ed8'],food:['식당','#c8402b'],cafe:['카페','#a0622d'],shop:['쇼핑','#8b3fd9'],move:['교통·역','#4b5563'],stay:['숙소','#12795a'],etc:['기타','#7b8190']};
 const MODES={WALKING:'도보',TRANSIT:'대중교통',DRIVING:'자동차'};
 const LINE={WALKING:'#1d4ed8',TRANSIT:'#e0a100',DRIVING:'#374151'};
-const DOW=['일','월','화','수','목','금','토'];
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DOWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const STAYC=['#1b3fb5','#c8402b','#12795a','#8b3fd9','#a0622d','#0e7490','#b45309'];
 const GRIP='<svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></g></svg>';
 
@@ -544,7 +544,7 @@ function renderDay(){
   all.forEach(x=>{if(x.lat!=null&&prev)list+=legHTML(legOf(prev,x,date));list+=x.stay?stayNodeHTML(x,date):itemHTML(x,d.items.indexOf(x)+1,date);if(x.lat!=null)prev=x});
   const unres=unresolvedOf([date]).length;
   const allSel=d.items.length&&d.items.every(x=>sel.has(x.id));
-  DT.innerHTML=`<div class="dh"><div style="flex:1 1 280px"><h1>${D.getMonth()+1}월 ${D.getDate()}일<span>${DOW[D.getDay()]}요일</span></h1>
+  DT.innerHTML=`<div class="dh"><div style="flex:1 1 280px"><h1>${MONL[D.getMonth()]} ${D.getDate()}<span>${DOWL[D.getDay()]}</span></h1>
     <input class="dtitle" data-act="dtitle" value="${esc(d.title||'')}" placeholder="이 날의 소제목을 적어보세요" aria-label="이 날의 소제목">
     <div class="sub"><span class="dno">Day ${i+1} / ${days.length}</span><input class="city" data-act="city" value="${esc(d.city)}" placeholder="도시 이름 적기" aria-label="이 날의 도시"></div></div>
     <div class="pn"><button data-act="go" data-to="${i>0?days[i-1]:''}"${i>0?'':' disabled'}>‹ ${i>0?md(days[i-1]):''}</button><button data-act="go" data-to="${i<days.length-1?days[i+1]:''}"${i<days.length-1?'':' disabled'}>${i<days.length-1?md(days[i+1]):''} ›</button></div></div>
@@ -806,10 +806,10 @@ function importText(txt,mode){let j;try{j=JSON.parse(txt)}catch(e){toast('JSON �
   $('#imTxt')&&($('#imTxt').value='');toast(`가져왔어요 — ${Object.keys(n.days).length}일 일정, 숙소 ${n.stays.length}곳`,{label:'일정 보기',fn:()=>go(Object.keys(n.days).sort()[0]||T().start)})}
 
 /* ---------- header, dates, routing ---------- */
-function renderHeader(){const t=T();$('#tTitle').textContent=t.title;$('#tRange').textContent=`${t.start.replace(/-/g,'.')} – ${md(t.end)} · ${range(t.start,t.end).length}일`;document.title=`${t.title} · 여행 플래너`}
+function renderHeader(){const t=T();$('#tTitle').textContent=t.title;{const a=pd(t.start),b=pd(t.end);$('#tRange').textContent=`${MON[a.getMonth()]} ${a.getDate()} – ${MON[b.getMonth()]} ${b.getDate()}, ${b.getFullYear()} · ${range(t.start,t.end).length} days`};document.title=`${t.title} · Trip Planner`}
 function renderDates(){const t=T(),days=range(t.start,t.end);let prevP=t.people;
   $('#dates').innerHTML=days.map((x,i)=>{const p=peopleOn(x),ch=i>0&&p!==prevP;prevP=p;const D=pd(x),we=D.getDay()%6===0;
-    return `<button class="dc${x===cur?' on':''}${we?' we':''}" data-date="${x}" aria-label="${md(x)} ${DOW[D.getDay()]}요일"${x===cur?' aria-current="date"':''}><i>${D.getDate()===1||i===0?(D.getMonth()+1)+'월 ':''}${DOW[D.getDay()]}</i><b>${D.getDate()}</b><s>${esc(peek(x).city)||'&nbsp;'}</s>${ch?`<em>${p}명</em>`:''}</button>`}).join('');
+    return `<button class="dc${x===cur?' on':''}${we?' we':''}" data-date="${x}" aria-label="${MON[D.getMonth()]} ${D.getDate()} ${DOWL[D.getDay()]}"${x===cur?' aria-current="date"':''}><i>${D.getDate()===1||i===0?MON[D.getMonth()]+' ':''}${DOW[D.getDay()]}</i><b>${D.getDate()}</b><s>${esc(peek(x).city)||'&nbsp;'}</s>${ch?`<em>${p}명</em>`:''}</button>`}).join('');
   if(dateChanged){const on=$('#dates .on');if(on){const c=$('#dates');c.scrollLeft=on.offsetLeft-c.clientWidth/2+on.clientWidth/2}dateChanged=false}}
 function render(){document.body.dataset.view=view;$('#dayView').hidden=view!=='day';$('#sumView').hidden=view!=='sum';$('#setView').hidden=view!=='set';
   $('#tabDay').classList.toggle('on',view==='day');$('#tabSum').classList.toggle('on',view==='sum');$('#tabSet').classList.toggle('on',view==='set');
