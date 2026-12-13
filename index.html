@@ -184,6 +184,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}
 .shift{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;font-weight:600;color:var(--mut)}.shift span{margin-right:4px}.shift button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 10px;font-size:12.5px;min-height:32px}
 .agenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin:-4px 0 24px}
 .agenda section+section{margin-top:0}
+.keycard{background:color-mix(in srgb,var(--band) 10%,var(--bg));border:1.5px solid var(--band);border-radius:18px;padding:18px 20px;margin-bottom:20px}.keycard h2{font:700 20px var(--ko);margin:0 0 6px}.keycard p{margin:0 0 12px;font-size:14px;color:var(--mut)}.keycard code{background:var(--soft);padding:1px 5px;border-radius:5px}
 .agenda section{background:var(--soft);border-radius:16px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:3px}
 .agenda h4{margin:0 0 6px;font:700 13.5px var(--sans);display:flex;justify-content:space-between;gap:8px}.agenda h4 span+span{color:var(--mut);font-weight:600;font-variant-numeric:tabular-nums}
 .ag-row{display:grid;grid-template-columns:24px auto minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;border:1px solid transparent;background:var(--bg);border-radius:10px;padding:7px 9px;color:var(--ink);font-size:13.5px;min-height:38px}
@@ -550,6 +551,7 @@ function renderDay(){
     <div class="pn"><button data-act="go" data-to="${i>0?days[i-1]:''}"${i>0?'':' disabled'}>‹ ${i>0?md(days[i-1]):''}</button><button data-act="go" data-to="${i<days.length-1?days[i+1]:''}"${i<days.length-1?'':' disabled'}>${i<days.length-1?md(days[i+1]):''} ›</button></div></div>
   <div class="stats" id="stats">${statsHTML(date)}</div>
   <div id="tline">${timelineHTML(date)}</div>`;
+  if(!getDKey()&&!Object.values(t.days).some(x=>x.items&&x.items.length))DT.insertAdjacentHTML('afterbegin',`<div class="keycard"><h2>이 브라우저에는 아직 일정이 연결되지 않았어요</h2><p>Claude가 준 <b>열쇠 링크</b>(주소에 <code>?k=</code>가 들어 있는 링크)로 한 번만 열면, 이 기기와 브라우저에 일정이 들어와요. 다른 기기, 다른 브라우저, 카톡 같은 앱 안 브라우저, 시크릿 모드는 각각 한 번씩 연결해야 해요. 아래에 링크를 붙여넣어도 돼요.</p><div class="row"><input class="field" id="keyLink" placeholder="https://…/trip-planner/?k=…" autocomplete="off" spellcheck="false"><button class="pri" data-act="keylink">연결하기</button></div></div>`);
   P.innerHTML=`<div class="lh">${d.items.length?`<label class="all"><input type="checkbox" data-act="selall"${allSel?' checked':''}> 전체 선택</label><span>${d.items.length}곳</span>`:''}${unres?`<button class="lnk" data-act="resolve">위치 확인 필요 ${unres}곳 — 구글에서 찾기</button>`:''}</div>
   <ol class="list" id="list">${list}</ol>
   ${d.items.length?'':'<p class="empty">아직 이 날 일정이 없어요. 아래에서 장소를 검색해 추가하거나, 시간대별 초안을 Claude에게 보내주세요.</p>'}
@@ -655,6 +657,7 @@ DV.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||/^
   const act=b.dataset.act,li=b.closest('.it[data-id]'),id=li&&li.dataset.id,d=()=>dayOf(cur);
   if(act==='open'){openEd=openEd===id?null:id;renderDay();hl(id);return}
   if(act==='pan'){hl(b.dataset.nid);return}
+  if(act==='keylink'){const v=($('#keyLink').value||'').trim();let k=v;try{k=new URL(v).searchParams.get('k')||v}catch(_){}if(!/^[A-Za-z0-9_-]{40,50}$/.test(k)){toast('열쇠 링크가 아니에요 — 주소에 ?k=가 들어 있는 링크를 붙여넣어 주세요');return}try{localStorage.setItem(DKS,k)}catch(_){}sync.at=0;pullUpdates(true);return}
   if(act==='goto'){const li=$(`.it[data-nid="${CSS.escape(b.dataset.nid)}"]`);if(li)li.scrollIntoView({behavior:'smooth',block:'center'});hl(b.dataset.nid);return}
   if(act==='close'){openEd=null;renderDay();drawMap();return}
   if(act==='go'&&b.dataset.to){go(b.dataset.to);return}
